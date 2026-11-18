@@ -51,6 +51,7 @@ kotlin {
         it.binaries.framework {
             baseName = "shared"
             isStatic = true
+            binaryOption("bundleId", "br.com.lucolimac.shesafe.shared")
         }
     }
 
