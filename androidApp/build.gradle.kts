@@ -24,6 +24,7 @@ val mapsApiKey: String = localProps.getProperty("MAPS_API_KEY")?.takeIf { it.isN
 extensions.configure<ApplicationExtension> {
     namespace = "br.com.lucolimac.shesafe.android"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
     defaultConfig {
         applicationId = "br.com.lucolimac.shesafe.android"
         minSdk = libs.versions.minSdk.get().toInt()
