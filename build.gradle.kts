@@ -19,7 +19,7 @@ plugins {
 
 detekt {
     toolVersion = libs.versions.detekt.get()
-    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+    config.setFrom(files("$rootDir/config/detekt/detekt.yaml"))
     buildUponDefaultConfig = true
     allRules = false
     ignoreFailures = false

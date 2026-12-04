@@ -28,7 +28,7 @@ complexity:
 naming:
   active: true
   FunctionNaming:
-    ignoreAnnotated: ['Composable', 'Preview']
+    ignoreAnnotated: ['Composable', 'Preview', 'Test', 'ParameterizedTest']
   MatchingDeclarationName:
     active: false
   TopLevelPropertyNaming:
@@ -37,7 +37,7 @@ naming:
 style:
   active: true
   MagicNumber:
-    ignoreAnnotated: ['Composable', 'Preview']
+    ignoreAnnotated: ['Composable', 'Preview', 'Test', 'ParameterizedTest']
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true
     ignoreEnums: true

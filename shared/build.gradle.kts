@@ -129,9 +129,27 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
-            implementation(libs.koin.test)
+        }
+
+        val androidUnitTest by getting {
+            dependencies {
+                implementation(project.dependencies.platform(libs.junit.bom))
+                implementation(libs.kotlin.test.junit5)
+                implementation(libs.junit.jupiter.api)
+                implementation(libs.junit.jupiter.params)
+                implementation(project.dependencies.platform(libs.koin.bom))
+                implementation(libs.koin.test)
+                implementation(libs.koin.test.junit5)
+                runtimeOnly(libs.junit.jupiter.engine)
+                runtimeOnly(libs.junit.platform.launcher)
+            }
         }
     }
+}
+
+configurations.matching { it.name.contains("UnitTest", ignoreCase = true) }.configureEach {
+    exclude(group = "junit", module = "junit")
+    exclude(group = "org.jetbrains.kotlin", module = "kotlin-test-junit")
 }
 
 room {
@@ -179,6 +197,11 @@ extensions.configure<LibraryExtension> {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
+    testOptions {
+        unitTests.all {
+            it.useJUnitPlatform()
+        }
+    }
 }
 
 detekt {
@@ -187,7 +210,8 @@ detekt {
         "src/androidMain/kotlin",
         "src/iosMain/kotlin",
         "src/commonTest/kotlin",
+        "src/androidUnitTest/kotlin",
     )
-    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+    config.setFrom(files("$rootDir/config/detekt/detekt.yaml"))
     buildUponDefaultConfig = true
 }

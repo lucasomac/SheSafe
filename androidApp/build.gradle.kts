@@ -32,6 +32,7 @@ extensions.configure<ApplicationExtension> {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunnerArguments["runnerBuilder"] = "de.mannodermaus.junit5.AndroidJUnit5Builder"
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
     buildFeatures {
@@ -40,7 +41,11 @@ extensions.configure<ApplicationExtension> {
     }
     packaging {
         resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += setOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "/META-INF/LICENSE.md",
+                "/META-INF/LICENSE-notice.md",
+            )
         }
     }
     buildTypes {
@@ -57,6 +62,16 @@ extensions.configure<ApplicationExtension> {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
+    testOptions {
+        unitTests.all {
+            it.useJUnitPlatform()
+        }
+    }
+}
+
+configurations.matching { it.name.contains("UnitTest", ignoreCase = true) }.configureEach {
+    exclude(group = "junit", module = "junit")
+    exclude(group = "org.jetbrains.kotlin", module = "kotlin-test-junit")
 }
 
 dependencies {
@@ -85,16 +100,31 @@ dependencies {
     // Detekt
     detektPlugins(libs.detekt.formatting)
 
-    // AndroidX Instrumented Testing
+    // JUnit 5 Host Unit Testing
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter.api)
+    testImplementation(libs.junit.jupiter.params)
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testRuntimeOnly(libs.junit.platform.launcher)
+
+    // JUnit 5 & Compose UI v2 Instrumented Testing
+    androidTestImplementation(platform(libs.junit.bom))
+    androidTestImplementation(libs.junit.jupiter.api)
+    androidTestImplementation(libs.junit.jupiter.params)
+    androidTestImplementation(libs.mannodermaus.junit5.core)
     androidTestImplementation(libs.androidx.runner)
-    androidTestImplementation(libs.androidx.rules)
-    androidTestImplementation(libs.androidx.test.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.ui.test.junit4)
+    androidTestImplementation(libs.androidx.ui.test)
+    androidTestRuntimeOnly(libs.junit.jupiter.engine)
+    androidTestRuntimeOnly(libs.mannodermaus.junit5.runner)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
 
 detekt {
-    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+    source.setFrom(
+        "src/main/java",
+        "src/test/java",
+        "src/androidTest/java",
+    )
+    config.setFrom(files("$rootDir/config/detekt/detekt.yaml"))
     buildUponDefaultConfig = true
 }
