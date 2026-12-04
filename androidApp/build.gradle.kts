@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.kover)
 }
 
 val localProps = Properties().apply {
@@ -65,6 +66,7 @@ extensions.configure<ApplicationExtension> {
     testOptions {
         unitTests.all {
             it.useJUnitPlatform()
+            it.failOnNoDiscoveredTests.set(false)
         }
     }
 }

@@ -15,6 +15,7 @@ plugins {
     alias(libs.plugins.room)
     alias(libs.plugins.buildkonfig)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.kover)
 }
 
 val localProps = Properties().apply {
@@ -200,6 +201,54 @@ extensions.configure<LibraryExtension> {
     testOptions {
         unitTests.all {
             it.useJUnitPlatform()
+            it.failOnNoDiscoveredTests.set(false)
+        }
+    }
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                annotatedBy(
+                    "androidx.compose.runtime.Composable",
+                    "*Preview*",
+                )
+                classes(
+                    "*BuildKonfig*",
+                    "*ComposableSingletons*",
+                    "*_Impl*",
+                    $$"*$serializer*",
+                    "br.com.lucolimac.shesafe.AppKt*",
+                    "br.com.lucolimac.shesafe.AuthProviderBootstrap*",
+                    "br.com.lucolimac.shesafe.platform.AndroidLocationService*",
+                    "br.com.lucolimac.shesafe.platform.AndroidSmsService*",
+                )
+                packages(
+                    "shesafe.shared.generated",
+                    "br.com.lucolimac.shesafe.di",
+                    "br.com.lucolimac.shesafe.core.di",
+                    "br.com.lucolimac.shesafe.core.database",
+                    "br.com.lucolimac.shesafe.core.datastore",
+                    "br.com.lucolimac.shesafe.core.designsystem",
+                    "br.com.lucolimac.shesafe.core.logging",
+                    "br.com.lucolimac.shesafe.core.network",
+                    "br.com.lucolimac.shesafe.core.platform",
+                    "br.com.lucolimac.shesafe.framework",
+                    "br.com.lucolimac.shesafe.navigation",
+                    "br.com.lucolimac.shesafe.feature.*.di",
+                    "br.com.lucolimac.shesafe.feature.*.presentation.ui",
+                    "br.com.lucolimac.shesafe.feature.*.data.repository",
+                )
+            }
+        }
+        total {
+            verify {
+                onCheck = true
+                rule("Cobertura mínima anti-regressão (Domain, ViewModels e Mappers)") {
+                    minBound(60)
+                }
+            }
         }
     }
 }
