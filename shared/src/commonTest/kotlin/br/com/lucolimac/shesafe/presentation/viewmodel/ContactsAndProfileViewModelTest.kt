@@ -31,53 +31,27 @@ import br.com.lucolimac.shesafe.feature.profile.domain.usecase.UpdateSettingUseC
 import br.com.lucolimac.shesafe.feature.profile.presentation.viewmodel.ProfileActiveSheet
 import br.com.lucolimac.shesafe.feature.profile.presentation.viewmodel.ProfileEvent
 import br.com.lucolimac.shesafe.feature.profile.presentation.viewmodel.ProfileViewModel
+import br.com.lucolimac.shesafe.test.coroutine.MainDispatcherTestBase
 import br.com.lucolimac.shesafe.test.fakes.FakeAuthRepository
 import br.com.lucolimac.shesafe.test.fakes.FakeHelpRequestRepository
 import br.com.lucolimac.shesafe.test.fakes.FakeProfilePreferencesRepository
 import br.com.lucolimac.shesafe.test.fakes.FakeSecureContactRepository
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import shesafe.shared.generated.resources.Res
 import shesafe.shared.generated.resources.error_no_connection
 
 /**
- * Unit tests covering state transitions, form validation, bottom sheet management, and navigation
- * events for [SecureContactsViewModel], [RegisterSecureContactViewModel], [ProfileViewModel], and
- * [AuthViewModel].
+ * Multiplatform unit tests covering state transitions, form validation, bottom sheet management,
+ * and navigation events for [SecureContactsViewModel], [RegisterSecureContactViewModel],
+ * [ProfileViewModel], and [AuthViewModel].
  */
-@OptIn(ExperimentalCoroutinesApi::class)
-class ContactsAndProfileViewModelTest {
-
-    /** Unconfined test dispatcher installed on `Dispatchers.Main` for deterministic ViewModel execution. */
-    private val testDispatcher = UnconfinedTestDispatcher()
-
-    /**
-     * Installs [testDispatcher] as `Dispatchers.Main` prior to each test case.
-     */
-    @BeforeTest
-    fun setUp() {
-        Dispatchers.setMain(testDispatcher)
-    }
-
-    /**
-     * Resets `Dispatchers.Main` to its default state after each test case.
-     */
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
+class ContactsAndProfileViewModelTest : MainDispatcherTestBase() {
 
     /**
      * Verifies that [SecureContactsViewModel] surfaces a connection error resource when the cache is

@@ -21,53 +21,27 @@ import br.com.lucolimac.shesafe.feature.profile.domain.usecase.RefreshSettingsUs
 import br.com.lucolimac.shesafe.feature.profile.domain.usecase.UpdateSettingUseCase
 import br.com.lucolimac.shesafe.platform.LocationCoordinates
 import br.com.lucolimac.shesafe.platform.LocationResult
+import br.com.lucolimac.shesafe.test.coroutine.MainDispatcherTestBase
 import br.com.lucolimac.shesafe.test.fakes.FakeEmergencySmsGateway
 import br.com.lucolimac.shesafe.test.fakes.FakeHelpRequestRepository
 import br.com.lucolimac.shesafe.test.fakes.FakeLocationService
 import br.com.lucolimac.shesafe.test.fakes.FakeProfilePreferencesRepository
 import br.com.lucolimac.shesafe.test.fakes.FakeSecureContactRepository
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import shesafe.shared.generated.resources.Res
 import shesafe.shared.generated.resources.error_no_connection
 import shesafe.shared.generated.resources.sms_sent
 import shesafe.shared.generated.resources.sms_user_confirmation_required
 
 /**
- * Unit tests verifying SOS dialog orchestration, confirmation preference persistence, and SMS
- * outcome mapping in [HomeViewModel].
+ * Multiplatform unit tests verifying SOS dialog orchestration, confirmation preference persistence,
+ * and SMS outcome mapping in [HomeViewModel].
  */
-@OptIn(ExperimentalCoroutinesApi::class)
-class HomeViewModelTest {
-
-    /** Unconfined test dispatcher installed on `Dispatchers.Main` for synchronous coroutine execution. */
-    private val testDispatcher = UnconfinedTestDispatcher()
-
-    /**
-     * Installs [testDispatcher] as `Dispatchers.Main` before each test runs.
-     */
-    @BeforeTest
-    fun setUp() {
-        Dispatchers.setMain(testDispatcher)
-    }
-
-    /**
-     * Restores `Dispatchers.Main` after each test completes.
-     */
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
+class HomeViewModelTest : MainDispatcherTestBase() {
 
     /**
      * Helper factory assembling a [HomeViewModel] wired with configurable in-memory test fakes.

@@ -15,6 +15,7 @@ plugins {
     alias(libs.plugins.room)
     alias(libs.plugins.buildkonfig)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.kover)
 }
 
 val localProps = Properties().apply {
@@ -129,9 +130,27 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
-            implementation(libs.koin.test)
+        }
+
+        val androidUnitTest by getting {
+            dependencies {
+                implementation(project.dependencies.platform(libs.junit.bom))
+                implementation(libs.kotlin.test.junit5)
+                implementation(libs.junit.jupiter.api)
+                implementation(libs.junit.jupiter.params)
+                implementation(project.dependencies.platform(libs.koin.bom))
+                implementation(libs.koin.test)
+                implementation(libs.koin.test.junit5)
+                runtimeOnly(libs.junit.jupiter.engine)
+                runtimeOnly(libs.junit.platform.launcher)
+            }
         }
     }
+}
+
+configurations.matching { it.name.contains("UnitTest", ignoreCase = true) }.configureEach {
+    exclude(group = "junit", module = "junit")
+    exclude(group = "org.jetbrains.kotlin", module = "kotlin-test-junit")
 }
 
 room {
@@ -179,6 +198,59 @@ extensions.configure<LibraryExtension> {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
+    testOptions {
+        unitTests.all {
+            it.useJUnitPlatform()
+            it.failOnNoDiscoveredTests.set(false)
+        }
+    }
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                annotatedBy(
+                    "androidx.compose.runtime.Composable",
+                    "*Preview*",
+                )
+                classes(
+                    "*BuildKonfig*",
+                    "*ComposableSingletons*",
+                    "*_Impl*",
+                    $$"*$serializer*",
+                    "br.com.lucolimac.shesafe.AppKt*",
+                    "br.com.lucolimac.shesafe.AuthProviderBootstrap*",
+                    "br.com.lucolimac.shesafe.platform.AndroidLocationService*",
+                    "br.com.lucolimac.shesafe.platform.AndroidSmsService*",
+                )
+                packages(
+                    "shesafe.shared.generated",
+                    "br.com.lucolimac.shesafe.di",
+                    "br.com.lucolimac.shesafe.core.di",
+                    "br.com.lucolimac.shesafe.core.database",
+                    "br.com.lucolimac.shesafe.core.datastore",
+                    "br.com.lucolimac.shesafe.core.designsystem",
+                    "br.com.lucolimac.shesafe.core.logging",
+                    "br.com.lucolimac.shesafe.core.network",
+                    "br.com.lucolimac.shesafe.core.platform",
+                    "br.com.lucolimac.shesafe.framework",
+                    "br.com.lucolimac.shesafe.navigation",
+                    "br.com.lucolimac.shesafe.feature.*.di",
+                    "br.com.lucolimac.shesafe.feature.*.presentation.ui",
+                    "br.com.lucolimac.shesafe.feature.*.data.repository",
+                )
+            }
+        }
+        total {
+            verify {
+                onCheck = true
+                rule("Cobertura mínima anti-regressão (Domain, ViewModels e Mappers)") {
+                    minBound(85)
+                }
+            }
+        }
+    }
 }
 
 detekt {
@@ -187,7 +259,8 @@ detekt {
         "src/androidMain/kotlin",
         "src/iosMain/kotlin",
         "src/commonTest/kotlin",
+        "src/androidUnitTest/kotlin",
     )
-    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+    config.setFrom(files("$rootDir/config/detekt/detekt.yaml"))
     buildUponDefaultConfig = true
 }
