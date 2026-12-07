@@ -64,7 +64,7 @@ kover {
             verify {
                 onCheck = true
                 rule("Cobertura mínima anti-regressão (Domain, ViewModels e Mappers)") {
-                    minBound(60)
+                    minBound(85)
                 }
             }
         }
